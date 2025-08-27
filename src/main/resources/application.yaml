@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: jdc:postgresql://localhost:5432/sber
+    url: jdbc:postgresql://localhost:5432/sber
     username: user
     password: password
     driver-class-name: org.postgresql.Driver
