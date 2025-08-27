@@ -15,10 +15,10 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSession, 
 
     Optional<ParkingSession> findByVehicleAndExitTimeIsNull(Vehicle vehicle);
 
-    @Query("SELECT COUNT(p) FROM ParkingSession p WHERE p.entry_time BETWEEN :start AND :end")
+    @Query("SELECT COUNT(p) FROM ParkingSession p WHERE p.entryTime BETWEEN :start AND :end")
     long countEntriesBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
-    @Query("SELECT COUNT(p) FROM ParkingSession p WHERE p.exit_time BETWEEN :start AND :end")
+    @Query("SELECT COUNT(p) FROM ParkingSession p WHERE p.exitTime BETWEEN :start AND :end")
     long countExitsBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
     @Query(value = """
