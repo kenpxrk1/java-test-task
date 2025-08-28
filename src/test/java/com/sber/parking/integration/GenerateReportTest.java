@@ -6,6 +6,7 @@ import com.sber.parking.entity.Vehicle;
 import com.sber.parking.entity.VehicleType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDateTime;
@@ -43,5 +44,28 @@ class GenerateReportTest extends AbstractInitialization {
         Assertions.assertEquals(2, report.getTotalExits(), "Total exits should be 2");
         Assertions.assertEquals(60, report.getAverageParkingDurationMinutes(),
                 "Average parking duration should be 60 minutes");
+    }
+
+    @Test
+    void reportShouldReturnZeroAverageDurationWhenNoExits() {
+        Vehicle vehicle = createVehicle("AAA123", VehicleType.PASSENGER);
+        createActiveSession(vehicle, 30);
+
+        LocalDateTime start = LocalDateTime.now().minusHours(1);
+        LocalDateTime end = LocalDateTime.now().plusHours(1);
+
+        ResponseEntity<ParkingReportResponseDto> response = restTemplate.exchange(
+                baseUrl + "/report?start_date=" + start + "&end_date=" + end,
+                HttpMethod.GET,
+                null,
+                ParkingReportResponseDto.class
+        );
+
+        assertOk(response, "Report should return 200 OK");
+        ParkingReportResponseDto body = response.getBody();
+        Assertions.assertNotNull(body);
+        Assertions.assertEquals(0, body.getAverageParkingDurationMinutes());
+        Assertions.assertEquals(1, body.getTotalEntries());
+        Assertions.assertEquals(0, body.getTotalExits());
     }
 }
