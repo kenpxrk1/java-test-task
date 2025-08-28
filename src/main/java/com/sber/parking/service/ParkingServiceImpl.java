@@ -12,8 +12,11 @@ import com.sber.parking.exception.VehicleNotFoundException;
 import com.sber.parking.exception.VehicleNotParkedException;
 import com.sber.parking.repository.ParkingSessionRepository;
 import com.sber.parking.repository.VehicleRepository;
+import jakarta.validation.ConstraintDeclarationException;
+import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,11 +51,15 @@ public class ParkingServiceImpl implements ParkingService {
                 .entryTime(LocalDateTime.now())
                 .build();
 
-        ParkingSession saved = parkingSessionRepository.save(session);
-        return ParkingEntryResponseDto.builder()
-                .licensePlate(saved.getVehicle().getLicensePlate())
-                .entryTime(saved.getEntryTime())
-                .build();
+        try {
+            ParkingSession saved = parkingSessionRepository.save(session);
+            return ParkingEntryResponseDto.builder()
+                    .licensePlate(saved.getVehicle().getLicensePlate())
+                    .entryTime(saved.getEntryTime())
+                    .build();
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            throw new VehicleAlreadyParkedException(e.getMessage());
+        }
     }
 
     @Override
