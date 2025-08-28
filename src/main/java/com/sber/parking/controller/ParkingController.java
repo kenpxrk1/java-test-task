@@ -32,7 +32,7 @@ public class ParkingController {
 
     @PostMapping("/entry")
     @Operation(summary = "Регистрация въезда автомобиля")
-    public ParkingEntryResponseDto registerEntry(@RequestBody ParkingEntryRequestDto requestDto) {
+    public ParkingEntryResponseDto registerEntry(@RequestBody @Valid ParkingEntryRequestDto requestDto) {
         return parkingService.registerEntry(requestDto);
     }
 
