@@ -89,7 +89,7 @@ public class ParkingServiceImpl implements ParkingService {
         return ParkingReportResponseDto.builder()
                 .totalEntries(entries)
                 .totalExits(exits)
-                .averageParkingDurationMinutes(averageDuration)
+                .averageParkingDurationMinutes(averageDuration != null ? averageDuration : 0)
                 .build();
     }
 }
