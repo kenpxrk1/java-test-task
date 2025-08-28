@@ -8,6 +8,7 @@ import com.sber.parking.dto.ParkingReportResponseDto;
 import com.sber.parking.service.ParkingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -37,7 +38,7 @@ public class ParkingController {
 
     @PostMapping("/exit")
     @Operation(summary = "Регистрация выезда автомобиля")
-    public ParkingExitResponseDto registerExit(@RequestBody ParkingExitRequestDto requestDto) {
+    public ParkingExitResponseDto registerExit(@RequestBody @Valid ParkingExitRequestDto requestDto) {
         return parkingService.registerExit(requestDto);
     }
 
