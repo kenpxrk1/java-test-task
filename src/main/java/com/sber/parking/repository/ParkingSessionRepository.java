@@ -22,7 +22,7 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSession, 
     long countExitsBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
     @Query(value = """
-    SELECT SUM(EXTRACT(EPOCH FROM (exit_time - entry_time)) / 60)
+    SELECT AVG(EXTRACT(EPOCH FROM (exit_time - entry_time)) / 60)
     FROM parking_sessions
     WHERE exit_time IS NOT NULL AND entry_time BETWEEN :start AND :end
     """, nativeQuery = true)
