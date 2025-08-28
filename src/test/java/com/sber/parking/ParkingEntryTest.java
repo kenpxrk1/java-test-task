@@ -10,10 +10,8 @@ import com.sber.parking.service.ParkingService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
 import java.util.concurrent.Callable;
@@ -21,10 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
 
 class ParkingEntryTest extends AbstractInitialization {
 
@@ -95,5 +90,33 @@ class ParkingEntryTest extends AbstractInitialization {
 
         assertThrows(Exception.class, () -> parkingService.registerEntry(request));
     }
+
+    @Test
+    void concurrentVehicleEntryShouldFailOneThread() throws Exception {
+        String licensePlate = "CONC123";
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        Callable<String> task = () -> {
+            try {
+                parkingService.registerEntry(ParkingEntryRequestDto.builder()
+                        .licensePlate(licensePlate)
+                        .type(VehicleType.PASSENGER)
+                        .build());
+                return "SUCCESS";
+            } catch (VehicleAlreadyParkedException e) {
+                return "FAIL";
+            }
+        };
+
+        Future<String> f1 = executor.submit(task);
+        Future<String> f2 = executor.submit(task);
+
+        String r1 = f1.get();
+        String r2 = f2.get();
+        executor.shutdown();
+
+        Assertions.assertTrue(r1.equals("SUCCESS") ^ r2.equals("SUCCESS"));
+    }
 }
+
 
