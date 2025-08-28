@@ -1,4 +1,4 @@
-package com.sber.parking;
+package com.sber.parking.integration;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

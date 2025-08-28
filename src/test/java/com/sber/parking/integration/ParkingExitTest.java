@@ -1,5 +1,6 @@
-package com.sber.parking;
+package com.sber.parking.integration;
 
+import com.sber.parking.AbstractInitialization;
 import com.sber.parking.dto.ParkingExitRequestDto;
 import com.sber.parking.dto.ParkingExitResponseDto;
 import com.sber.parking.entity.ParkingSession;
